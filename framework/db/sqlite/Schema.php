@@ -255,7 +255,9 @@ class Schema extends \yii\db\Schema implements ConstraintFinderInterface
     {
         $sql = 'PRAGMA foreign_key_list(' . $this->quoteSimpleTableName($table->name) . ')';
         $keys = $this->db->createCommand($sql)->queryAll();
-        foreach ($keys as $key) {
+	// @sct Array reverse to avoid error while deleting all constraints 
+        // @sct https://github.com/yiisoft/yii2/issues/19787
+        foreach (array_reverse($keys) as $key) {
             $id = (int) $key['id'];
             if (!isset($table->foreignKeys[$id])) {
                 $table->foreignKeys[$id] = [$key['table'], $key['from'] => $key['to']];
