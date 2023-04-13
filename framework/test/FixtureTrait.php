@@ -205,7 +205,11 @@ trait FixtureTrait
                 if (!isset($instances[$name])) {
                     $instances[$name] = false;
                     $stack[] = $fixture = Yii::createObject($fixture);
-                    foreach ($fixture->depends as $dep) {
+                    /// @sct Add aliases to depends  https://github.com/yiisoft/yii2/issues/19787
+                    foreach ($fixture->depends as $alias => $dep) {
+                        if( is_string($alias) ) {
+                            $aliases[$dep] = $alias;
+                        }
                         // need to use the configuration provided in test case
                         $stack[] = isset($config[$dep]) ? $config[$dep] : ['class' => $dep];
                     }
