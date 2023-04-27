@@ -203,15 +203,20 @@ trait FixtureTrait
             } else {
                 $class = ltrim($fixture['class'], '\\');
                 $name = isset($aliases[$class]) ? $aliases[$class] : $class;
-                if (!isset($instances[$name])) {
-                    $instances[$name] = false;
-                    $stack[] = $fixture = Yii::createObject($fixture);
-                    foreach ($fixture->depends as $dep) {
+                /// @sct Add aliases to depends  https://github.com/yiisoft/yii2/issues/19787
+                if (!isset($instances[$name]) && !isset($instances[$class])) {
+                    foreach ($fixture->depends as $alias => $dep) {
+                        if( is_string($alias) ) {
+                            $aliases[$dep] = $alias;
+                            if( isset($instances[$dep]) ) {
+                                $swap = $instances[$dep];
+                                unset($instances[$dep]);
+                                $instances[$alias] = $swap;
+                            }
+                        }
                         // need to use the configuration provided in test case
                         $stack[] = isset($config[$dep]) ? $config[$dep] : ['class' => $dep];
                     }
-                } elseif ($instances[$name] === false) {
-                    throw new InvalidConfigException("A circular dependency is detected for fixture '$class'.");
                 }
             }
         }
